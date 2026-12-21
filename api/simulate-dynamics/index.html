@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1154,6 +1154,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#event-type-and-location" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event type and location
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1318,6 +1329,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#event-type-and-location" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event type and location
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1358,7 +1380,7 @@
 <li>Builds the state vector from the current <code>model</code> dicts.</li>
 <li>Draws a uniform <code>p0 ~ U(0, 1)</code> and calls <a href="../model-dynamics/#integrate"><code>integrate</code></a> to advance the ODE until the cumulative propensity passes <code>ln(1/p0)</code>.</li>
 <li>Asks <a href="../model-dynamics/#get_events_rates"><code>get_events_rates</code></a> for the propensity vector and event-block split points.</li>
-<li>Selects an event index proportional to its current rate via <a href="../utilities/#select_event_based_on_propensities"><code>select_event_based_on_propensities</code></a>.</li>
+<li>Selects an event index proportional to its current rate via <a href="../utilities/#select_event_based_on_propensities"><code>select_event_based_on_propensities</code></a>. If no event can be selected (all rates zero, or a floating-point rounding miss), a <code>ValueError</code> is raised.</li>
 <li>Dispatches to the appropriate handler.</li>
 <li>Updates <code>model</code> from the state vector.</li>
 <li>Calls <code>print_at_each_simulation_step(model, sim)</code> if provided.</li>
@@ -1390,15 +1412,15 @@
 </tr>
 <tr>
 <td>2 — Global SC relaxation</td>
-<td>Reset every segment's <code>Lk</code> (<code>'global_overall'</code>) or one length-weighted segment's <code>Lk</code> (<code>'global_per_segment'</code>); <code>last_event_type</code> = <code>'global_supercoiling_relaxation'</code> or <code>'global_supercoiling_relaxation_per_segment'</code> (with <code>'_rightmost_segment'</code> / <code>'_leftmost_segment'</code> suffix for boundary segments, single-gene single-chromosome setups only)</td>
+<td>Reset every segment's <code>Lk</code> (<code>'global_overall'</code>) or one length-weighted segment's <code>Lk</code> (<code>'global_per_segment'</code>); <code>last_event_type</code> = <code>'global_supercoiling_relaxation_overall'</code> or <code>'global_supercoiling_relaxation_per_segment'</code></td>
 </tr>
 <tr>
 <td>3 — By-type SC relaxation</td>
-<td>Reset every (or one length-weighted) segment of the appropriate sign; <code>last_event_type</code> = <code>'per_segment_supercoiling_relaxation_positive_only'</code> or <code>'…_negative_only'</code> (with <code>'_rightmost_segment'</code> / <code>'_leftmost_segment'</code> suffix for per-segment modes, single-gene single-chromosome setups only)</td>
+<td>Reset every (<code>'global_by_type'</code>) or one length-weighted (<code>'per_segment_by_type'</code>) segment of the appropriate sign; <code>last_event_type</code> = <code>'global_supercoiling_relaxation_positive_only'</code> / <code>'…_negative_only'</code> for <code>'global_by_type'</code>, or <code>'per_segment_supercoiling_relaxation_positive_only'</code> / <code>'…_negative_only'</code> for <code>'per_segment_by_type'</code></td>
 </tr>
 <tr>
 <td>4 — Topoisomerase-approximated</td>
-<td>TOP1 event on a length-weighted segment: if <code>σ &lt; 0</code> reset <code>Lk → Lk₀</code>; if <code>σ ≥ 0</code> with writhe reduce <code>Lk</code> by <code>σ_s·Lk₀</code> (partial relaxation); if <code>σ ≥ 0</code> without writhe reset <code>Lk → Lk₀</code>. TOP2 event sets <code>Lk → Lk₀(1+σ_s)</code> on a plectonemic length-weighted segment (no effect if writhe-free); <code>last_event_type</code> = <code>'TOP1_supercoiling_relaxation_approximation'</code> or <code>'TOP2_supercoiling_relaxation_approximation'</code> (with <code>'_rightmost_segment'</code> / <code>'_leftmost_segment'</code> suffix for boundary segments, single-gene single-chromosome setups only)</td>
+<td>TOP1 event on a length-weighted segment: if <code>σ &lt; 0</code> reset <code>Lk → Lk₀</code>; if <code>σ ≥ 0</code> with writhe reduce <code>Lk</code> by <code>σ_s·Lk₀</code> (partial relaxation); if <code>σ ≥ 0</code> without writhe reset <code>Lk → Lk₀</code>. TOP2 event sets <code>Lk → Lk₀(1+σ_s)</code> on a plectonemic length-weighted segment (no effect if writhe-free); <code>last_event_type</code> = <code>'TOP1_supercoiling_relaxation_approximation'</code> or <code>'TOP2_supercoiling_relaxation_approximation'</code></td>
 </tr>
 <tr>
 <td>5 — mRNA degradation (per gene)</td>
@@ -1422,8 +1444,55 @@
 </tr>
 </tbody>
 </table>
-<p>After each dispatch, <code>simulation_setup_and_state.last_event_type</code> is set to a descriptive string identifying the event branch (e.g. <code>'RNAP_recruitment_successful'</code>, <code>'mRNA_degradation'</code>, <code>'&lt;protein_name&gt;_binding'</code>, <code>'promoter_ON'</code>, etc.). It remains <code>None</code> until the first event fires.</p>
-<p>Each dispatch path may early-exit silently (e.g. recruitment blocked, a TOP2 event picked a writhe-free segment) — these still consume a Gillespie event.</p>
+<h3 id="event-type-and-location">Event type and location<a class="headerlink" href="#event-type-and-location" title="Permanent link">&para;</a></h3>
+<p>After each dispatch, <code>simulation_setup_and_state.last_event_type</code> names the event that was selected, <strong>whether or not it succeeded</strong> (e.g. <code>'RNAP_recruitment'</code>, <code>'mRNA_degradation'</code>, <code>'&lt;protein_name&gt;_binding'</code>, <code>'&lt;protein_name&gt;_unbinding'</code>, <code>'promoter_ON'</code>, etc.). It remains <code>None</code> until the first event fires.</p>
+<p><code>simulation_setup_and_state.last_event_location</code> records where the event happened:</p>
+<ul>
+<li>a float genomic coordinate if the event succeeded and has a location;</li>
+<li><code>None</code> if the event failed (for example recruitment blocked by steric hindrance, binding blocked, no segment of the required sign, or TOP2 on a writhe-free segment);</li>
+<li><code>'not_applicable'</code> for events that have no location by design.</li>
+</ul>
+<p>Before the first event it is <code>None</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th><code>last_event_location</code> on success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RNAP recruitment</td>
+<td><code>TSSes[gene]</code></td>
+</tr>
+<tr>
+<td>Global SC relaxation, <code>'global_per_segment'</code></td>
+<td>Uniform random position inside the chosen segment</td>
+</tr>
+<tr>
+<td>By-type SC relaxation, <code>'per_segment_by_type'</code></td>
+<td>Uniform random position inside the chosen segment</td>
+</tr>
+<tr>
+<td>TOP1 / TOP2</td>
+<td>Uniform random position inside the chosen segment</td>
+</tr>
+<tr>
+<td>Protein binding</td>
+<td>Binding position</td>
+</tr>
+<tr>
+<td>Protein unbinding</td>
+<td>Position of the removed molecule</td>
+</tr>
+<tr>
+<td>Observation, <code>'global_overall'</code>, <code>'global_by_type'</code>, mRNA degradation, promoter ON/OFF</td>
+<td><code>'not_applicable'</code></td>
+</tr>
+</tbody>
+</table>
+<p>Sampling a position inside a segment consumes one draw from <code>rng_everything_else</code>.</p>
+<p>Each dispatch path may early-exit silently (e.g. recruitment blocked, a TOP2 event picked a writhe-free segment) — these still consume a Gillespie event, keep their <code>last_event_type</code>, and have <code>last_event_location = None</code>.</p>
 <p>See also: <a href="../../user-guide/events-and-propensities/">Events and propensities</a>, <a href="../../user-guide/simulation/">Running simulations</a>.</p>
 
 

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -924,6 +924,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#event-type-and-location-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event type and location labels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#inspecting-per-block-propensities" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1499,6 +1510,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#event-type-and-location-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event type and location labels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#inspecting-per-block-propensities" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1563,6 +1585,7 @@
 <li>If <code>max_RNAPs_to_recruit</code> is set and the per-gene cap is reached, recruitment <strong>fails</strong>.</li>
 <li>Otherwise, an RNAP is appended at <code>(x = TSSes[i], θ = 0)</code>. The local segment's <code>Lk</code> is split into two new sub-segments preserving <code>σ</code>. The recruitment time is logged in <code>sim.RNAP_recruitment_times[i]</code>. If a displaceable steric-barrier protein blocked the TSS, it is removed from <code>model.binding_proteins_positions</code>.</li>
 </ol>
+<p><code>last_event_type</code> is <code>'RNAP_recruitment'</code> whether or not recruitment succeeds. <code>last_event_location</code> is <code>TSSes[i]</code> on success and <code>None</code> when recruitment fails.</p>
 <hr />
 <h2 id="block-1-observation-event">Block 1: observation event<a class="headerlink" href="#block-1-observation-event" title="Permanent link">&para;</a></h2>
 <p>A dummy event fired at <code>model_observation_event_rate</code> (default 0.5 s⁻¹). It modifies no state. Its sole purpose is to keep the simulation clock advancing in degenerate situations where every other propensity is zero.</p>
@@ -1570,20 +1593,20 @@
 <h2 id="block-2-global-supercoiling-relaxation">Block 2: global supercoiling relaxation<a class="headerlink" href="#block-2-global-supercoiling-relaxation" title="Permanent link">&para;</a></h2>
 <p>Only non-zero when <code>supercoiling_relaxation_dynamics_mode</code> is <code>'global_overall'</code> or <code>'global_per_segment'</code>. Rate = <code>global_supercoiling_relaxation_rate</code>.</p>
 <ul>
-<li><code>'global_overall'</code>: every segment's <code>Lk</code> is set to its relaxed value <code>Lk₀ = L / h_dna</code>. Sets <code>last_event_type = 'global_supercoiling_relaxation'</code>.</li>
-<li><code>'global_per_segment'</code>: one segment is picked with length weighting and its <code>Lk</code> is reset. Sets <code>last_event_type = 'global_supercoiling_relaxation_per_segment'</code>, with <code>'_rightmost_segment'</code> or <code>'_leftmost_segment'</code> appended if the chosen segment is the rightmost (<code>index 0</code>) or leftmost (<code>index -1</code>) segment. This suffix is only added for a single-gene, single-chromosome setup, since with multiple genes or chromosomes the boundary segment is not the only one of interest for event tracking.</li>
+<li><code>'global_overall'</code>: every segment's <code>Lk</code> is set to its relaxed value <code>Lk₀ = L / h_dna</code>. Sets <code>last_event_type = 'global_supercoiling_relaxation_overall'</code> and <code>last_event_location = 'not_applicable'</code>.</li>
+<li><code>'global_per_segment'</code>: one segment is picked with length weighting and its <code>Lk</code> is reset. Sets <code>last_event_type = 'global_supercoiling_relaxation_per_segment'</code>. <code>last_event_location</code> is a position sampled uniformly inside the chosen segment.</li>
 </ul>
 <hr />
 <h2 id="block-3-type-specific-supercoiling-relaxation">Block 3: type-specific supercoiling relaxation<a class="headerlink" href="#block-3-type-specific-supercoiling-relaxation" title="Permanent link">&para;</a></h2>
 <p>Two propensities, <code>local_supercoiling_relaxation_rates = [rate_pos, rate_neg]</code>. Non-zero only for modes <code>'global_by_type'</code> and <code>'per_segment_by_type'</code>.</p>
 <ul>
-<li><code>'global_by_type'</code>, event 0: every segment with <code>σ &gt; 0</code> is reset to <code>Lk₀</code>. Sets <code>last_event_type = 'per_segment_supercoiling_relaxation_positive_only'</code>.</li>
-<li><code>'global_by_type'</code>, event 1: every segment with <code>σ &lt; 0</code> is reset to <code>Lk₀</code>. Sets <code>last_event_type = 'per_segment_supercoiling_relaxation_negative_only'</code>.</li>
+<li><code>'global_by_type'</code>, event 0: every segment with <code>σ &gt; 0</code> is reset to <code>Lk₀</code>. Sets <code>last_event_type = 'global_supercoiling_relaxation_positive_only'</code> and <code>last_event_location = 'not_applicable'</code>.</li>
+<li><code>'global_by_type'</code>, event 1: every segment with <code>σ &lt; 0</code> is reset to <code>Lk₀</code>. Sets <code>last_event_type = 'global_supercoiling_relaxation_negative_only'</code> and <code>last_event_location = 'not_applicable'</code>.</li>
 <li><code>'per_segment_by_type'</code>, event 0: pick a length-weighted segment <strong>of positive sign</strong> and reset its <code>Lk</code>. Sets <code>last_event_type = 'per_segment_supercoiling_relaxation_positive_only'</code>.</li>
 <li><code>'per_segment_by_type'</code>, event 1: pick a length-weighted segment <strong>of negative sign</strong> and reset its <code>Lk</code>. Sets <code>last_event_type = 'per_segment_supercoiling_relaxation_negative_only'</code>.</li>
 </ul>
-<p>For the <code>'per_segment_by_type'</code> sub-cases, <code>'_rightmost_segment'</code> or <code>'_leftmost_segment'</code> is appended to <code>last_event_type</code> if the chosen segment is the rightmost (<code>index 0</code>) or leftmost (<code>index -1</code>) segment, again only for a single-gene, single-chromosome setup.</p>
-<p>If no segment of the right sign exists, no state change occurs.</p>
+<p>For the <code>'per_segment_by_type'</code> sub-cases, <code>last_event_location</code> is a position sampled uniformly inside the chosen segment.</p>
+<p>If no segment of the right sign exists, no state change occurs. The event type is still set, and for <code>'per_segment_by_type'</code> <code>last_event_location</code> is <code>None</code>.</p>
 <hr />
 <h2 id="block-4-topoisomerase-approximated-activity">Block 4: topoisomerase-approximated activity<a class="headerlink" href="#block-4-topoisomerase-approximated-activity" title="Permanent link">&para;</a></h2>
 <p>Two propensities, <code>[TOP1_effective_relaxation_rate, TOP2_effective_relaxation_rate]</code>. Non-zero only when mode is <code>'topoisomerase_approximated'</code>.</p>
@@ -1591,7 +1614,7 @@
 <li><strong>Event 0 (TOP1)</strong>: pick a length-weighted segment. If it is negatively supercoiled (<code>σ &lt; 0</code>), set its <code>Lk</code> to <code>Lk₀</code>. If it is positively supercoiled (<code>σ ≥ 0</code>) with a <strong>positive</strong> writhe fraction, partially relax it by reducing <code>Lk</code> by <code>σ_s × Lk₀</code> (where <code>σ_s</code> is the plectoneme-formation threshold); if it is positively supercoiled with <strong>zero</strong> writhe, set its <code>Lk</code> to <code>Lk₀</code>. Sets <code>last_event_type = 'TOP1_supercoiling_relaxation_approximation'</code>.</li>
 <li><strong>Event 1 (TOP2)</strong>: pick a length-weighted segment. If its writhe fraction is <strong>positive</strong>, set its <code>Lk</code> to <code>Lk₀ × (1 + σ_s)</code>, where <code>σ_s</code> is the plectoneme-formation threshold of that segment. Otherwise no change. Sets <code>last_event_type = 'TOP2_supercoiling_relaxation_approximation'</code>.</li>
 </ul>
-<p>For both TOP1 and TOP2, <code>'_rightmost_segment'</code> or <code>'_leftmost_segment'</code> is appended to <code>last_event_type</code> if the chosen segment is the rightmost (<code>index 0</code>) or leftmost (<code>index -1</code>) segment, again only for a single-gene, single-chromosome setup.</p>
+<p>For both TOP1 and TOP2, <code>last_event_type</code> is always set. <code>last_event_location</code> is a position sampled uniformly inside the chosen segment when the topoisomerase acts (always for TOP1; for TOP2 only when the segment has writhe), and <code>None</code> otherwise.</p>
 <p>The writhe fraction and plectoneme threshold come from <a href="../../api/biol-methods/#get_prokaryotic_torque"><code>get_prokaryotic_torque</code></a> (or the eukaryotic equivalent).</p>
 <hr />
 <h2 id="block-5-mrna-degradation">Block 5: mRNA degradation<a class="headerlink" href="#block-5-mrna-degradation" title="Permanent link">&para;</a></h2>
@@ -1609,6 +1632,7 @@
 <li>The TSS-independent steric check <code>is_protein_binding_blocked</code> is run; if blocked, the event is a no-op.</li>
 <li>Otherwise, the position is appended to <code>model.binding_proteins_positions[k]</code>. If the species is a topological barrier, the segment is split into two and the linking number bookkeeping is updated.</li>
 </ol>
+<p><code>last_event_type</code> is <code>'&lt;protein_name&gt;_binding'</code> whether or not the protein binds. <code>last_event_location</code> is the binding position on success and <code>None</code> if binding is blocked.</p>
 <hr />
 <h2 id="block-7-binding-protein-unbinding-one-event-type-per-species">Block 7: binding-protein unbinding (one event type per species)<a class="headerlink" href="#block-7-binding-protein-unbinding-one-event-type-per-species" title="Permanent link">&para;</a></h2>
 <p>One aggregated propensity per species, equal to the sum over bound molecules of <code>basal_off_rate * user_off_rate_func(L, σ, binding_position)</code> evaluated at each molecule's host segment and position.</p>
@@ -1618,6 +1642,7 @@
 <li>Its position is removed from <code>model.binding_proteins_positions[k]</code>.</li>
 <li>If the species is a topological barrier, the segments on either side of the unbinding position are merged and their linking numbers are added.</li>
 </ol>
+<p><code>last_event_type</code> is <code>'&lt;protein_name&gt;_unbinding'</code>. <code>last_event_location</code> is the position of the removed molecule on success and <code>None</code> if no molecule could be selected.</p>
 <hr />
 <h2 id="block-8-promoter-on-one-event-type-per-gene">Block 8: promoter ON (one event type per gene)<a class="headerlink" href="#block-8-promoter-on-one-event-type-per-gene" title="Permanent link">&para;</a></h2>
 <p>One propensity per gene, computed by <a href="../../api/biol-methods/#get_promoter_on_rate"><code>get_promoter_on_rate</code></a>. The rate for gene <code>i</code> is</p>
@@ -1635,6 +1660,9 @@
 </code></pre></div>
 <p>When the event fires for gene <code>i</code>, <code>model.promoter_status[i]</code> is set to 0. Selecting this event for an already-OFF promoter raises a <code>ValueError</code>.</p>
 <p>In <code>'constitutive'</code> mode <code>TF_on_off_rates[i][1]</code> is <code>0.0</code>, so this block contributes nothing.</p>
+<hr />
+<h2 id="event-type-and-location-labels">Event type and location labels<a class="headerlink" href="#event-type-and-location-labels" title="Permanent link">&para;</a></h2>
+<p>Every dispatched event sets <code>sim.last_event_type</code> and <code>sim.last_event_location</code>; see <a href="../../api/simulate-dynamics/#event-type-and-location"><code>simulate_dynamics</code></a> for the full rules. In short, the type is set whether or not the event succeeds, and the location is a coordinate on success, <code>None</code> if the event fails, and <code>'not_applicable'</code> for events that have no location by design (observation, global relaxation, mRNA degradation, promoter ON/OFF).</p>
 <hr />
 <h2 id="inspecting-per-block-propensities">Inspecting per-block propensities<a class="headerlink" href="#inspecting-per-block-propensities" title="Permanent link">&para;</a></h2>
 <p>A common debugging pattern is to print the dominant event family at each step:</p>

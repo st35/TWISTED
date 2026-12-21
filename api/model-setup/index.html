@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1759,7 +1759,8 @@
 <li><code>RNAP_recruitment_times[i]</code>, <code>RNAP_exit_times[i]</code>, <code>RNAPs_exit_positions[i]</code>: lists</li>
 <li><code>curr_simulation_time</code>: float</li>
 <li><code>last_event_index</code>: int — index of the most recently selected Gillespie event; <code>-1</code> before any event has occurred</li>
-<li><code>last_event_type</code>: str | None — human-readable label of the most recently dispatched event type; <code>None</code> before any event has occurred (see <a href="../simulate-dynamics/#event-dispatch-table">dispatch table</a> for possible values)</li>
+<li><code>last_event_type</code>: str | None — human-readable label of the most recently dispatched event type, set whether or not the event succeeded; <code>None</code> before any event has occurred (see <a href="../simulate-dynamics/#event-dispatch-table">dispatch table</a> for possible values)</li>
+<li><code>last_event_location</code>: float | str | None — location of the most recent event: a float coordinate on success, <code>None</code> if the event failed, <code>'not_applicable'</code> for events without a location; <code>None</code> before any event has occurred (see <a href="../simulate-dynamics/#event-type-and-location">event type and location</a>)</li>
 <li><code>last_time_print_at_each_integration_step_was_called</code>: float — simulation time of the most recent <code>print_at_each_integration_step</code> call; initialized to <code>-1.0</code></li>
 <li><code>simulation_completed</code>: bool</li>
 </ul>
