@@ -182,7 +182,8 @@ State attributes (filled during `simulate_dynamics`):
 - `RNAP_recruitment_times[i]`, `RNAP_exit_times[i]`, `RNAPs_exit_positions[i]`: lists
 - `curr_simulation_time`: float
 - `last_event_index`: int — index of the most recently selected Gillespie event; `-1` before any event has occurred
-- `last_event_type`: str | None — human-readable label of the most recently dispatched event type; `None` before any event has occurred (see [dispatch table](simulate-dynamics.md#event-dispatch-table) for possible values)
+- `last_event_type`: str | None — human-readable label of the most recently dispatched event type, set whether or not the event succeeded; `None` before any event has occurred (see [dispatch table](simulate-dynamics.md#event-dispatch-table) for possible values)
+- `last_event_location`: float | str | None — location of the most recent event: a float coordinate on success, `None` if the event failed, `'not_applicable'` for events without a location; `None` before any event has occurred (see [event type and location](simulate-dynamics.md#event-type-and-location))
 - `last_time_print_at_each_integration_step_was_called`: float — simulation time of the most recent `print_at_each_integration_step` call; initialized to `-1.0`
 - `simulation_completed`: bool
 

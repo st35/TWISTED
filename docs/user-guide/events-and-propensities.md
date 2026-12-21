@@ -46,6 +46,8 @@ When this event fires for gene `i`:
 4. If `max_RNAPs_to_recruit` is set and the per-gene cap is reached, recruitment **fails**.
 5. Otherwise, an RNAP is appended at `(x = TSSes[i], θ = 0)`. The local segment's `Lk` is split into two new sub-segments preserving `σ`. The recruitment time is logged in `sim.RNAP_recruitment_times[i]`. If a displaceable steric-barrier protein blocked the TSS, it is removed from `model.binding_proteins_positions`.
 
+`last_event_type` is `'RNAP_recruitment'` whether or not recruitment succeeds. `last_event_location` is `TSSes[i]` on success and `None` when recruitment fails.
+
 ---
 
 ## Block 1: observation event
@@ -58,8 +60,8 @@ A dummy event fired at `model_observation_event_rate` (default 0.5 s⁻¹). It m
 
 Only non-zero when `supercoiling_relaxation_dynamics_mode` is `'global_overall'` or `'global_per_segment'`. Rate = `global_supercoiling_relaxation_rate`.
 
-- `'global_overall'`: every segment's `Lk` is set to its relaxed value `Lk₀ = L / h_dna`. Sets `last_event_type = 'global_supercoiling_relaxation'`.
-- `'global_per_segment'`: one segment is picked with length weighting and its `Lk` is reset. Sets `last_event_type = 'global_supercoiling_relaxation_per_segment'`, with `'_rightmost_segment'` or `'_leftmost_segment'` appended if the chosen segment is the rightmost (`index 0`) or leftmost (`index -1`) segment. This suffix is only added for a single-gene, single-chromosome setup, since with multiple genes or chromosomes the boundary segment is not the only one of interest for event tracking.
+- `'global_overall'`: every segment's `Lk` is set to its relaxed value `Lk₀ = L / h_dna`. Sets `last_event_type = 'global_supercoiling_relaxation_overall'` and `last_event_location = 'not_applicable'`.
+- `'global_per_segment'`: one segment is picked with length weighting and its `Lk` is reset. Sets `last_event_type = 'global_supercoiling_relaxation_per_segment'`. `last_event_location` is a position sampled uniformly inside the chosen segment.
 
 ---
 
@@ -67,14 +69,14 @@ Only non-zero when `supercoiling_relaxation_dynamics_mode` is `'global_overall'`
 
 Two propensities, `local_supercoiling_relaxation_rates = [rate_pos, rate_neg]`. Non-zero only for modes `'global_by_type'` and `'per_segment_by_type'`.
 
-- `'global_by_type'`, event 0: every segment with `σ > 0` is reset to `Lk₀`. Sets `last_event_type = 'per_segment_supercoiling_relaxation_positive_only'`.
-- `'global_by_type'`, event 1: every segment with `σ < 0` is reset to `Lk₀`. Sets `last_event_type = 'per_segment_supercoiling_relaxation_negative_only'`.
+- `'global_by_type'`, event 0: every segment with `σ > 0` is reset to `Lk₀`. Sets `last_event_type = 'global_supercoiling_relaxation_positive_only'` and `last_event_location = 'not_applicable'`.
+- `'global_by_type'`, event 1: every segment with `σ < 0` is reset to `Lk₀`. Sets `last_event_type = 'global_supercoiling_relaxation_negative_only'` and `last_event_location = 'not_applicable'`.
 - `'per_segment_by_type'`, event 0: pick a length-weighted segment **of positive sign** and reset its `Lk`. Sets `last_event_type = 'per_segment_supercoiling_relaxation_positive_only'`.
 - `'per_segment_by_type'`, event 1: pick a length-weighted segment **of negative sign** and reset its `Lk`. Sets `last_event_type = 'per_segment_supercoiling_relaxation_negative_only'`.
 
-For the `'per_segment_by_type'` sub-cases, `'_rightmost_segment'` or `'_leftmost_segment'` is appended to `last_event_type` if the chosen segment is the rightmost (`index 0`) or leftmost (`index -1`) segment, again only for a single-gene, single-chromosome setup.
+For the `'per_segment_by_type'` sub-cases, `last_event_location` is a position sampled uniformly inside the chosen segment.
 
-If no segment of the right sign exists, no state change occurs.
+If no segment of the right sign exists, no state change occurs. The event type is still set, and for `'per_segment_by_type'` `last_event_location` is `None`.
 
 ---
 
@@ -85,7 +87,7 @@ Two propensities, `[TOP1_effective_relaxation_rate, TOP2_effective_relaxation_ra
 - **Event 0 (TOP1)**: pick a length-weighted segment. If it is negatively supercoiled (`σ < 0`), set its `Lk` to `Lk₀`. If it is positively supercoiled (`σ ≥ 0`) with a **positive** writhe fraction, partially relax it by reducing `Lk` by `σ_s × Lk₀` (where `σ_s` is the plectoneme-formation threshold); if it is positively supercoiled with **zero** writhe, set its `Lk` to `Lk₀`. Sets `last_event_type = 'TOP1_supercoiling_relaxation_approximation'`.
 - **Event 1 (TOP2)**: pick a length-weighted segment. If its writhe fraction is **positive**, set its `Lk` to `Lk₀ × (1 + σ_s)`, where `σ_s` is the plectoneme-formation threshold of that segment. Otherwise no change. Sets `last_event_type = 'TOP2_supercoiling_relaxation_approximation'`.
 
-For both TOP1 and TOP2, `'_rightmost_segment'` or `'_leftmost_segment'` is appended to `last_event_type` if the chosen segment is the rightmost (`index 0`) or leftmost (`index -1`) segment, again only for a single-gene, single-chromosome setup.
+For both TOP1 and TOP2, `last_event_type` is always set. `last_event_location` is a position sampled uniformly inside the chosen segment when the topoisomerase acts (always for TOP1; for TOP2 only when the segment has writhe), and `None` otherwise.
 
 The writhe fraction and plectoneme threshold come from [`get_prokaryotic_torque`](../api/biol-methods.md#get_prokaryotic_torque) (or the eukaryotic equivalent).
 
@@ -114,6 +116,8 @@ When this event fires for species `k`:
 3. The TSS-independent steric check `is_protein_binding_blocked` is run; if blocked, the event is a no-op.
 4. Otherwise, the position is appended to `model.binding_proteins_positions[k]`. If the species is a topological barrier, the segment is split into two and the linking number bookkeeping is updated.
 
+`last_event_type` is `'<protein_name>_binding'` whether or not the protein binds. `last_event_location` is the binding position on success and `None` if binding is blocked.
+
 ---
 
 ## Block 7: binding-protein unbinding (one event type per species)
@@ -125,6 +129,8 @@ When this event fires for species `k`:
 1. A bound molecule is selected with weights equal to its per-molecule off-rate.
 2. Its position is removed from `model.binding_proteins_positions[k]`.
 3. If the species is a topological barrier, the segments on either side of the unbinding position are merged and their linking numbers are added.
+
+`last_event_type` is `'<protein_name>_unbinding'`. `last_event_location` is the position of the removed molecule on success and `None` if no molecule could be selected.
 
 ---
 
@@ -157,6 +163,12 @@ TF_on_off_rates[i][1]   if promoter_status[i] == 1
 When the event fires for gene `i`, `model.promoter_status[i]` is set to 0. Selecting this event for an already-OFF promoter raises a `ValueError`.
 
 In `'constitutive'` mode `TF_on_off_rates[i][1]` is `0.0`, so this block contributes nothing.
+
+---
+
+## Event type and location labels
+
+Every dispatched event sets `sim.last_event_type` and `sim.last_event_location`; see [`simulate_dynamics`](../api/simulate-dynamics.md#event-type-and-location) for the full rules. In short, the type is set whether or not the event succeeds, and the location is a coordinate on success, `None` if the event fails, and `'not_applicable'` for events that have no location by design (observation, global relaxation, mRNA degradation, promoter ON/OFF).
 
 ---
 

@@ -344,6 +344,7 @@ class SimulationSetupAndState: # Class to hold simulation setup parameters
 		self.curr_simulation_time = 0.0 # Current simulation time (in s)
 		self.last_event_index = -1 # Index of the last event that occurred in the simulation
 		self.last_event_type = None # Type of the last event that occurred in the simulation
+		self.last_event_location = None # Location of the last event that occurred in the simulation
 		self.simulation_completed = False # Flag indicating whether the simulation has completed
 		self.last_time_print_at_each_integration_step_was_called = -1.0 # Last time (in s) when print_at_each_integration_step was called
 

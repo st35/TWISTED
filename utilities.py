@@ -131,13 +131,21 @@ def get_spot_segment_index(spot: float, segments_lengths: list[float]) -> int: #
 	
 	return spot_segment_index
 
+def get_segment_start_end(segments_lengths: list[float], segment_index: int, clamp_left: float) -> tuple[float, float]:
+	if segment_index < 0 or segment_index >= len(segments_lengths):
+		raise ValueError('Invalid segment index when getting segment start and end.')
+
+	segment_start = clamp_left + sum(segments_lengths[segment_index + 1:])
+	segment_end = segment_start + segments_lengths[segment_index]
+
+	return segment_start, segment_end
+
 def get_nucleosome_occupied_fraction_per_segment(model: Model, segments_lengths: list[float], segment_index: int) -> float:
 	nucl_positions = []
 	for i in range(len(model.binding_proteins)):
 		if model.binding_proteins[i].is_a_nucleosome:
 			nucl_positions = nucl_positions + model.binding_proteins_positions[i]
-	segment_left_end = model.genomic_setup.clamp_left + sum(segments_lengths[segment_index + 1:])
-	segment_right_end = segment_left_end + segments_lengths[segment_index]
+	segment_left_end, segment_right_end = get_segment_start_end(segments_lengths, segment_index, model.genomic_setup.clamp_left)
 	assert segment_left_end < segment_right_end, 'Invalid segment boundaries.'
 
 	occupied_length = 0.0
@@ -307,7 +315,7 @@ def select_event_based_on_propensities(rates_vector: list[float], p: float) -> U
 				break
 			sum_prev = sum_new
 		
-		return event_index
+		return event_index if event_index >= 0 else None
 	return None
 
 def print_list(name: str, lst: list[float]) -> None: # Utility function to print a list with a name

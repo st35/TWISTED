@@ -56,7 +56,15 @@ Read a tab-delimited regulatory network file and return `(network, lambda_parame
 select_event_based_on_propensities(rates_vector: list[float], p: float) -> int | None
 ```
 
-Pick the smallest index `k` such that `cumulative_rates[k] >= p × sum(rates_vector)`. Returns `None` only on a degenerate empty-rates input.
+Pick the smallest index `k` such that `cumulative_rates[k] >= p × sum(rates_vector)`. Returns `None` if `sum(rates_vector)` is zero, or if floating-point rounding leaves `p` just above the final cumulative sum so that no index matches.
+
+### `get_segment_start_end`
+
+```python
+get_segment_start_end(segments_lengths: list[float], segment_index: int, clamp_left: float) -> tuple[float, float]
+```
+
+Returns the `(start, end)` coordinates of the segment at `segment_index`, with segments ordered right to left as elsewhere. Raises `ValueError` if `segment_index` is outside `0 .. len(segments_lengths) - 1`.
 
 ---
 

@@ -383,12 +383,12 @@ with open('x.log', 'w') as xf, open('sigma.log', 'w') as sf:
 
 The number of segments changes whenever an RNAP is recruited or finishes. For a fixed-width file suitable for plotting, post-process the log rather than attempting to align columns at write time.
 
-Every Gillespie iteration also sets `sim.last_event_type` to a string identifying what just happened (e.g. `'RNAP_recruitment_successful'`, `'mRNA_degradation'`, `'promoter_ON'`, `'<protein_name>_binding'`). This makes it straightforward to filter `print_at_each_simulation_step` callbacks by event kind without having to inspect `model` state manually:
+Every Gillespie iteration also sets `sim.last_event_type` to a string identifying which event was selected (e.g. `'RNAP_recruitment'`, `'mRNA_degradation'`, `'promoter_ON'`, `'<protein_name>_binding'`), whether or not the event succeeded, and `sim.last_event_location` to where it happened (a coordinate on success, `None` on failure, `'not_applicable'` for events without a location). This makes it straightforward to filter `print_at_each_simulation_step` callbacks by event kind without having to inspect `model` state manually:
 
 ```python
 def log_on_recruitment(model, sim):
-    if sim.last_event_type == 'RNAP_recruitment_successful':
-        print(f't={sim.curr_simulation_time:.2f}  RNAP recruited  total={sum(sim.RNAPs_finished_transcription)}')
+    if sim.last_event_type == 'RNAP_recruitment' and sim.last_event_location is not None:
+        print(f't={sim.curr_simulation_time:.2f}  RNAP recruited at {sim.last_event_location:.1f}  total={sum(sim.RNAPs_finished_transcription)}')
 
 simulate_dynamics(model, sim, print_at_each_simulation_step=log_on_recruitment)
 ```
